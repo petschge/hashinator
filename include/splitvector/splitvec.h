@@ -430,7 +430,8 @@ public:
          return *this;
       }
 
-      _deallocate_and_destroy(capacity(), _data);
+      // Frees _size and _capacity too, and copes with a moved-from *this
+      _deallocate();
 #ifndef SPLIT_CPU_ONLY_MODE
       if (d_vec) {
          SPLIT_CHECK_ERR(split_gpuFree(d_vec));
@@ -446,6 +447,8 @@ public:
       other._data = nullptr;
       other._size = nullptr;
       other._capacity = nullptr;
+      // *this owns the device copy now; ~SplitVector of other must not free it
+      other.d_vec = nullptr;
       return *this;
    }
 
